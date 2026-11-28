@@ -63,9 +63,9 @@ spl_autoload_register(function ($class) {
 // MessageSealer, so its src/ is autoloaded from the sibling checkout, as
 // Unity's and Scrutiny's are below. FELLOWSHIP_PATH overrides the location.
 //
-// Its tests/Support is autoloaded too, for InMemoryDeviceRepository: the
-// session hand-off is tested against a real IdentityBroker, which needs a
-// Fellowship device store behind it. That is a dependency on another
+// Its tests/Support is autoloaded too, for InMemoryFirebaseDevices: the
+// session hand-off is tested against a real IdentityBroker, which needs Link's
+// devices on Firebase behind it. That is a dependency on another
 // repository's test code, and deliberately so — a copy here would be a
 // second implementation of Fellowship's contract to keep in step.
 //

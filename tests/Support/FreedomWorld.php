@@ -6,17 +6,13 @@ namespace Freedom\Tests\Support;
 
 use Fellowship\Auth\AudienceRegistry;
 use Fellowship\Auth\DeviceCodeStore;
-use Fellowship\Auth\DeviceRedirectValidator;
-use Fellowship\Auth\DeviceTokenMinter;
 use Fellowship\Auth\IdentityBroker;
-use Fellowship\Auth\LinkAudience;
 use Fellowship\Auth\StateStore;
 use Fellowship\Auth\VerifiedIdentity;
 use Fellowship\Core\RateLimiter;
 use Fellowship\Crypto\MessageSealer;
-use Fellowship\Devices\CurrentDevice;
 use Fellowship\Devices\MemberGate;
-use Fellowship\Tests\Support\InMemoryDeviceRepository;
+use Fellowship\Tests\Support\InMemoryFirebaseDevices;
 use Fellowship\Tests\Support\StubProvider;
 use Freedom\Applications\Application;
 use Freedom\Auth\FreedomAudience;
@@ -69,8 +65,8 @@ final class FreedomWorld
 
     public InMemoryMemberRepository $members;
     public MemberGate $memberGate;
-    public InMemoryDeviceRepository $linkDevices;
-    public DeviceTokenMinter $linkMinter;
+    /** Link's devices on Firebase, as the broker finds them from a phone's ID token. */
+    public InMemoryFirebaseDevices $linkDevices;
     public StateStore $states;
     public DeviceCodeStore $codes;
     public StubProvider $google;
@@ -113,23 +109,20 @@ final class FreedomWorld
         $this->memberGate = new MemberGate($this->members);
 
         // Fellowship.
-        $this->linkDevices = new InMemoryDeviceRepository();
-        $this->linkMinter = new DeviceTokenMinter();
+        $this->linkDevices = new InMemoryFirebaseDevices();
         $this->states = new StateStore();
         $this->codes = new DeviceCodeStore();
         $this->google = new StubProvider('google', serverSide: true);
         $providers = new ProviderRegistry();
         $providers->register($this->google);
-        $this->audiences = new AudienceRegistry(new LinkAudience(new DeviceRedirectValidator(), $this->memberGate));
+        $this->audiences = new AudienceRegistry();
         $this->ownGoogle = new StubProvider('google', serverSide: true);
         $this->broker = new IdentityBroker(
             $this->audiences,
             $providers,
             $this->states,
             $this->codes,
-            new CurrentDevice($this->linkDevices, $this->linkMinter, $this->memberGate),
             $this->linkDevices,
-            $this->memberGate,
             new AudienceProviders($providers, function (string $name, CredentialStore $credentials): ?OAuthProvider {
                 $this->ownClientsBuilt[] = $credentials->getClientId($name);
 
@@ -283,12 +276,9 @@ final class FreedomWorld
         return (string) ((array) $response->get_data())['token'];
     }
 
-    /** Enrol a Link handset in Fellowship and answer its device token. */
+    /** Sign a Link phone in on Firebase and answer the ID token it would hand over. */
     public function linkToken(string $email = self::MEMBER): string
     {
-        $token = $this->linkMinter->mint();
-        $this->linkDevices->create($this->linkMinter->hash($token), $email, 7, 'Pixel', 'android', self::keypair()[1], '', '', time());
-
-        return $token;
+        return $this->linkDevices->add(7, $email);
     }
 }
