@@ -204,7 +204,7 @@ test('a code issued for one application cannot enrol a tablet for another', func
 
 test('a code issued to Link cannot enrol a Freedom tablet', function () {
     $w = $this->world;
-    $linkCode = $w->codes->issue(new VerifiedIdentity(FreedomWorld::MEMBER, 'google', 's'));
+    $linkCode = $w->codes->issue(new VerifiedIdentity(FreedomWorld::MEMBER, 'google', 's'), 'link');
 
     $response = $w->signInThroughBrowser(overrides: ['code' => $linkCode]);
 
@@ -343,8 +343,8 @@ test('anything Link itself would refuse is refused', function (string $case) {
     };
 
     if ($case === 'a revoked one') {
-        foreach ($w->linkDevices->findAllLive() as $device) {
-            $w->linkDevices->revoke($device->id, time());
+        foreach ($w->linkDevices->liveIds() as $deviceId) {
+            $w->linkDevices->revoke($deviceId);
         }
     }
 

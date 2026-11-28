@@ -233,8 +233,8 @@ test('a tablet handed over from Link goes when Link\'s enrolment goes', function
 
     expect($w->config->manifest($w->request([], $data['token'])))->toBeInstanceOf(WP_REST_Response::class);
 
-    foreach ($w->linkDevices->findAllLive() as $device) {
-        $w->linkDevices->revoke($device->id, time());
+    foreach ($w->linkDevices->liveIds() as $deviceId) {
+        $w->linkDevices->revoke($deviceId);
     }
 
     expect($w->config->manifest($w->request([], $data['token']))->get_error_code())->toBe('freedom_unauthenticated');
