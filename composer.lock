@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "d4200df3d62533e574a02745e0841d53",
+    "content-hash": "a0e96ba68de5383ce81ed536e6f012e9",
     "packages": [],
     "packages-dev": [
         {
@@ -1953,7 +1953,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-19T10:31:11+00:00"
+            "time": "2026-11-19T10:31:11+00:00",
+            "published-time": "2026-11-19T10:31:27+00:00"
         },
         {
             "name": "phpunit/php-code-coverage",
@@ -4957,7 +4958,7 @@
     "prefer-stable": false,
     "prefer-lowest": false,
     "platform": {
-        "php": ">=8.4",
+        "php": ">=8.6",
         "ext-mbstring": "*",
         "ext-openssl": "*",
         "ext-json": "*",
