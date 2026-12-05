@@ -3,8 +3,8 @@ Contributors: thebleedingdeacons
 Requires at least: 6.1
 Tested up to: 7.1.1
 Requires PHP: 8.6
-Stable tag: 0.4.4
-Build date: 2026/12/05 22:00:01
+Stable tag: 0.5.0
+Build date: 2026/12/05 23:24:46
 License: MIT (Modified)
 
 Zero-configuration settings for MAUI apps. A tablet proves a Google account through Fellowship and receives its application's key/value configuration, secrets sealed to its own key. Requires Fellowship, Unity and Scrutiny.
