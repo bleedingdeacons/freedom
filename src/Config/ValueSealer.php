@@ -8,17 +8,17 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-use Fellowship\Crypto\MessageSealer;
+use Freedom\Logger\HasLogger;
+use Principle\EnvelopeSealer;
+use Principle\Purpose;
+use Principle\SealingException;
+use Principle\XWingPublicKey;
 
 /**
  * Seals one secret value to one tablet's public key.
  *
- * <b>Fellowship's envelope, unchanged.</b> A fresh AES-256-GCM content key
- * per value, gzip underneath, the content key wrapped to the tablet with
- * RSA-OAEP — SHA-1, because that is all PHP offers and both ends must
- * agree — travelling as `k` and `p`. Link already opens exactly this, so
- * a second envelope would be a second thing to keep in step across two
- * languages for nothing.
+ * <b>Principle's envelope</b>, which Link and Monitor use too. The library is
+ * the copy Fellowship ships.
  *
  * <b>The key and version travel inside the seal.</b> A sealed value is a
  * blob, and without them one blob could be put in another key's place in
@@ -31,17 +31,35 @@ use Fellowship\Crypto\MessageSealer;
  */
 final class ValueSealer
 {
-    public function __construct(private readonly MessageSealer $sealer)
+    use HasLogger;
+
+    public function __construct(private readonly EnvelopeSealer $sealer = new EnvelopeSealer())
     {
     }
 
-    /** @return array{k: string, p: string}|null Null when the key is unusable; never an empty payload. */
-    public function seal(string $key, int $version, string $plaintext, string $publicKey): ?array
+    protected static function logChannel(): string
     {
-        return $this->sealer->seal([
-            'key'     => $key,
-            'version' => $version,
-            'value'   => $plaintext,
-        ], $publicKey);
+        return 'freedom';
+    }
+
+    /** @return array{v: int, c: string, p: string}|null Null when it cannot be sealed; never an empty payload. */
+    public function seal(string $key, int $version, #[\SensitiveParameter] string $plaintext, string $publicKey): ?array
+    {
+        $tabletKey = XWingPublicKey::tryParse($publicKey);
+        if ($tabletKey === null) {
+            return null;
+        }
+
+        try {
+            return $this->sealer->seal(
+                ['key' => $key, 'version' => $version, 'value' => $plaintext],
+                $tabletKey,
+                Purpose::FREEDOM_VALUE,
+            );
+        } catch (SealingException $e) {
+            self::logError('A value could not be sealed: ' . $e->getMessage(), ['key' => $key]);
+
+            return null;
+        }
     }
 }

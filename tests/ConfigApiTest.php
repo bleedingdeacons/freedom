@@ -121,8 +121,9 @@ test('a plain value comes back as it is, and a secret sealed to this tablet', fu
     expect($sealed)->not->toHaveKey('value');
     expect(json_encode($data))->not->toContain('correct horse');
 
-    // Opened the way the C# library opens it.
-    $opened = FreedomWorld::open($sealed['k'], $sealed['p'], FreedomWorld::keypair()[0]);
+    expect($sealed['v'])->toBe(1);
+
+    $opened = FreedomWorld::open($sealed);
     expect($opened)->toBe(['key' => 'smtp.password', 'version' => 2, 'value' => 'correct horse battery staple']);
 });
 
@@ -229,7 +230,7 @@ test('a tablet handed over from Link goes when Link\'s enrolment goes', function
     $w = $this->world;
     $w->applications->add('link', '', acceptFellowshipSessions: true, allowMemberAccounts: true);
     $linkToken = $w->linkToken();
-    $data = (array) $w->signIn->session($w->request(['application' => 'link', 'public_key' => FreedomWorld::keypair()[1]], $linkToken))->get_data();
+    $data = (array) $w->signIn->session($w->request(['application' => 'link', 'public_key' => FreedomWorld::publicKey()], $linkToken))->get_data();
 
     expect($w->config->manifest($w->request([], $data['token'])))->toBeInstanceOf(WP_REST_Response::class);
 
@@ -308,17 +309,20 @@ test('polls from one tablet are limited', function () {
     expect($w->config->manifest($w->request([], $this->token))->get_error_code())->toBe('freedom_rate_limited');
 });
 
-test('a sealing failure is reported unreadable, never sent in the clear', function () {
+test('a sealing failure is reported unreadable, never sent in the clear', function (string $publicKey) {
     $w = $this->world;
     $tablet = array_values($w->tablets->rows)[0]['tablet'];
     $id = $tablet->id;
-    $w->tablets->rows[$id]['tablet'] = new \Freedom\Tablets\Tablet(...array_merge(get_object_vars($tablet), ['publicKey' => 'not a key']));
+    $w->tablets->rows[$id]['tablet'] = new \Freedom\Tablets\Tablet(...array_merge(get_object_vars($tablet), ['publicKey' => $publicKey]));
 
     $data = (array) $w->config->values($w->request(['keys' => ['smtp.password']], $this->token))->get_data();
 
     expect($data['unreadable'])->toBe(['smtp.password']);
     expect(json_encode($data))->not->toContain('correct horse');
-});
+})->with([
+    'not a key'                   => ['not a key'],
+    'the right length, not a key' => [base64_encode(str_repeat(chr(255), 1216))],
+]);
 
 // ── Fixtures ──────────────────────────────────────────────────────
 

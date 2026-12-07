@@ -10,7 +10,6 @@ if (!defined('ABSPATH')) {
 
 use Fellowship\Auth\IdentityBroker;
 use Fellowship\Core\RateLimiter;
-use Fellowship\Crypto\MessageSealer;
 use Fellowship\Devices\MemberGate;
 use Freedom\Accounts\CommonAccountRepository;
 use Freedom\Accounts\WpdbCommonAccountRepository;
@@ -100,7 +99,7 @@ final class FreedomServiceProvider
             $c->get(ValueRepository::class),
             $c->get(Cipher::class),
         ));
-        $container->register(ValueSealer::class, fn(ContainerInterface $c) => new ValueSealer($c->get(MessageSealer::class)));
+        $container->register(ValueSealer::class, fn() => new ValueSealer());
 
         // ── Sign-in ──
         $container->register(FreedomAudience::class, fn(ContainerInterface $c) => new FreedomAudience(

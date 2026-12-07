@@ -237,6 +237,7 @@ test('a malformed device identifier or public key is refused before anything is 
     'a short device id'         => [['device_id' => 'abc'], 'freedom_bad_device'],
     'Link\'s reserved prefix'   => [['device_id' => 'fellowship:12'], 'freedom_bad_device'],
     'an unreadable public key'  => [['public_key' => 'not-a-key'], 'freedom_bad_public_key'],
+    'a retired RSA public key'  => [['public_key' => base64_encode(str_repeat('R', 294))], 'freedom_bad_public_key'],
 ]);
 
 // ── Re-attachment ─────────────────────────────────────────────────
@@ -293,7 +294,7 @@ test('a Link session enrols a tablet with no browser at all', function () {
 
     $response = $w->signIn->session($w->request([
         'application' => 'link',
-        'public_key'  => FreedomWorld::keypair()[1],
+        'public_key'  => FreedomWorld::publicKey(),
         'platform'    => 'android',
     ], $w->linkToken()));
 
@@ -313,7 +314,7 @@ test('the same Link device handing over again re-attaches', function () {
     $w = $this->world;
     $w->applications->add('link', '', acceptFellowshipSessions: true, allowMemberAccounts: true);
     $token = $w->linkToken();
-    $params = ['application' => 'link', 'public_key' => FreedomWorld::keypair()[1]];
+    $params = ['application' => 'link', 'public_key' => FreedomWorld::publicKey()];
 
     $first = $w->signIn->session($w->request($params, $token));
     $second = $w->signIn->session($w->request($params, $token));
@@ -325,7 +326,7 @@ test('the same Link device handing over again re-attaches', function () {
 test('an application that has not opted in refuses a Link session', function () {
     $w = $this->world;
 
-    $response = $w->signIn->session($w->request(['application' => 'register', 'public_key' => FreedomWorld::keypair()[1]], $w->linkToken()));
+    $response = $w->signIn->session($w->request(['application' => 'register', 'public_key' => FreedomWorld::publicKey()], $w->linkToken()));
 
     expect($response->get_error_code())->toBe('freedom_sessions_not_accepted');
 });
@@ -348,7 +349,7 @@ test('anything Link itself would refuse is refused', function (string $case) {
         }
     }
 
-    $response = $w->signIn->session($w->request(['application' => 'link', 'public_key' => FreedomWorld::keypair()[1]], $presented));
+    $response = $w->signIn->session($w->request(['application' => 'link', 'public_key' => FreedomWorld::publicKey()], $presented));
 
     expect($response->get_error_code())->toBe('freedom_unauthenticated');
 })->with(['no token', 'a Freedom one', 'an invented', 'a revoked one']);

@@ -245,7 +245,7 @@ final class ConfigController
             return null;
         }
 
-        return ['key' => $value->key, 'version' => $value->version, 'secret' => true, 'k' => $sealed['k'], 'p' => $sealed['p']];
+        return ['key' => $value->key, 'version' => $value->version, 'secret' => true] + $sealed;
     }
 
     /** @return list<string>|WP_Error */

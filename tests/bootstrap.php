@@ -59,8 +59,7 @@ spl_autoload_register(function ($class) {
 });
 
 // Fellowship. Freedom signs tablets in through Fellowship's IdentityBroker,
-// admits members through its MemberGate and seals values with its
-// MessageSealer, so its src/ is autoloaded from the sibling checkout, as
+// and admits members through its MemberGate, so its src/ is autoloaded from the sibling checkout, as
 // Unity's and Scrutiny's are below. FELLOWSHIP_PATH overrides the location.
 //
 // Its tests/Support is autoloaded too, for InMemoryFirebaseDevices: the
@@ -74,7 +73,7 @@ spl_autoload_register(function ($class) {
 // vendor/ is a full dev install locally, and Composer prepends its autoloader,
 // so its PHPUnit and Pest would shadow this suite's. Guardian comes from
 // Freedom's own vendor/ instead, as a require-dev at the same major Fellowship
-// requires — move the two together.
+// requires — move the two together. Principle, which seals values, is the same.
 $fellowshipPath = getenv('FELLOWSHIP_PATH') ?: dirname(__DIR__, 2) . '/fellowship';
 
 if (!is_dir($fellowshipPath . '/src')) {

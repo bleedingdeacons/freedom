@@ -16,7 +16,7 @@ if (!defined('ABSPATH')) {
  * does not open it but this site always can. That is the right direction
  * for at-rest storage and exactly the wrong one for a value on its way
  * to a tablet, which has to be readable only by that tablet — see
- * {@see \Fellowship\Crypto\MessageSealer}, which encrypts to a key the
+ * {@see \Freedom\Config\ValueSealer}, which seals to a key the
  * server does not hold the other half of.
  *
  * Same construction as Fellowship's and Reach's Cipher, deliberately: the shape
