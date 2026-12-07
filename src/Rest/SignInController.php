@@ -10,7 +10,6 @@ if (!defined('ABSPATH')) {
 
 use Fellowship\Auth\IdentityBroker;
 use Fellowship\Core\RateLimiter;
-use Fellowship\Crypto\DevicePublicKey;
 use Freedom\Applications\Application;
 use Freedom\Applications\ApplicationRepository;
 use Freedom\Applications\CallbackUri;
@@ -24,6 +23,7 @@ use Freedom\Tablets\Tablet;
 use Freedom\Tablets\TabletGate;
 use Freedom\Tablets\TabletProfile;
 use Freedom\Tablets\TabletTokenMinter;
+use Principle\XWingPublicKey;
 use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -256,14 +256,14 @@ final class SignInController
         string $fellowshipDeviceId,
         string $via,
     ): WP_REST_Response|WP_Error {
-        $publicKey = DevicePublicKey::normalise((string) $request->get_param('public_key'));
-        if ($publicKey === '') {
+        $publicKey = XWingPublicKey::tryParse((string) $request->get_param('public_key'));
+        if ($publicKey === null) {
             // Refused before the row is written: a tablet whose key will
             // not load could be sent no secret at all, and would look
             // perfectly healthy while receiving none.
             return new WP_Error(
                 'freedom_bad_public_key',
-                'The public key is missing, unreadable, or shorter than ' . DevicePublicKey::MIN_BITS . ' bits.',
+                'The public key is missing, or is not an X-Wing one. The app may need updating.',
                 ['status' => 400],
             );
         }
@@ -273,7 +273,7 @@ final class SignInController
             $this->cap(sanitize_key((string) $request->get_param('platform')), self::PLATFORM_MAX_BYTES),
             $this->cap((string) $request->get_param('model'), self::MODEL_MAX_BYTES),
             $this->cap((string) $request->get_param('app_version'), self::VERSION_MAX_BYTES),
-            $publicKey,
+            $publicKey->toBase64(),
         );
 
         $enrolled = $this->enrolment->enrol($application, $deviceHash, $admission, $fellowshipDeviceId, $profile, $via);
@@ -334,7 +334,7 @@ final class SignInController
     {
         return [
             'application' => ['type' => 'string', 'required' => true, 'sanitize_callback' => 'sanitize_key'],
-            // Validated by DevicePublicKey, not sanitised as text.
+            // Validated by XWingPublicKey, not sanitised as text.
             'public_key'  => ['type' => 'string', 'required' => true],
             'label'       => ['type' => 'string', 'required' => false, 'sanitize_callback' => 'sanitize_text_field'],
             'platform'    => ['type' => 'string', 'required' => false, 'sanitize_callback' => 'sanitize_key'],

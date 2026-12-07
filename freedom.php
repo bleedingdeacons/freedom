@@ -34,13 +34,12 @@ define('FREEDOM_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('FREEDOM_PLUGIN_FILE', __FILE__);
 
 /**
- * The first Fellowship release with everything Freedom uses: the
- * IdentityBroker (2.5.0) and BringsOwnClient, through which an application
- * signs in with its own Google client (2.8.0). Named in the admin notice,
+ * The first Fellowship release with everything Freedom uses, the last of
+ * which is the Principle library, which seals secrets to a tablet. Named in the admin notice,
  * because `Requires Plugins` checks that Fellowship is active and nothing
  * about which version.
  */
-define('FREEDOM_MIN_FELLOWSHIP', '2.8.0');
+define('FREEDOM_MIN_FELLOWSHIP', '1.25.0');
 
 // Autoloader for the Freedom namespace.
 spl_autoload_register(function ($class) {
@@ -66,7 +65,7 @@ function freedom(): \Psr\Container\ContainerInterface
     return \Freedom\Plugin::getContainer();
 }
 
-// Initialise after Fellowship, whose broker, member gate and sealer Freedom
+// Initialise after Fellowship, whose broker, member gate and Principle Freedom
 // is built on. Fellowship fires this from inside unity/loaded, so Unity and
 // Scrutiny are already up by the time it does.
 add_action('fellowship/loaded', function ($container) {
@@ -89,9 +88,13 @@ add_action('fellowship/loaded', function ($container) {
         // BringsOwnClient as well as the broker: FreedomAudience implements
         // it, and an interface that does not exist is a fatal error the
         // moment the audience is loaded, not a feature quietly missing.
-        if (!class_exists('Fellowship\Auth\IdentityBroker') || !interface_exists('Fellowship\Auth\BringsOwnClient')) {
+        if (
+            !class_exists('Fellowship\Auth\IdentityBroker')
+            || !interface_exists('Fellowship\Auth\BringsOwnClient')
+            || !class_exists('Principle\EnvelopeSealer')
+        ) {
             throw new \Exception(sprintf(
-                'Freedom needs Fellowship %s or later, which signs tablets in on its behalf. Please update Fellowship.',
+                'Freedom needs Fellowship %s or later, which signs tablets in and seals their secrets. Please update Fellowship.',
                 FREEDOM_MIN_FELLOWSHIP,
             ));
         }

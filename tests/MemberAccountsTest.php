@@ -91,7 +91,7 @@ test('a Link session is a member\'s, and is refused where members are not allowe
     $w = $this->world;
     $w->applications->add('link', '', acceptFellowshipSessions: true, allowMemberAccounts: false);
 
-    $response = $w->signIn->session($w->request(['application' => 'link', 'public_key' => FreedomWorld::keypair()[1]], $w->linkToken()));
+    $response = $w->signIn->session($w->request(['application' => 'link', 'public_key' => FreedomWorld::publicKey()], $w->linkToken()));
 
     expect($response->get_error_code())->toBe('freedom_not_authorised');
 });

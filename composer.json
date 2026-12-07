@@ -15,6 +15,10 @@
         },
         {
             "type": "vcs",
+            "url": "https://github.com/bleedingdeacons/principle"
+        },
+        {
+            "type": "vcs",
             "url": "https://github.com/bleedingdeacons/wp-mocks"
         }
     ],
@@ -56,6 +60,7 @@
     },
     "require-dev": {
         "bleedingdeacons/guardian": "^1.2",
+        "bleedingdeacons/principle": "^1.0",
         "bleedingdeacons/wp-mocks": "^3.0",
         "mockery/mockery": "^1.6",
         "pestphp/pest": "^5.2",

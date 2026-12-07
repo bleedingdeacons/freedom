@@ -39,8 +39,7 @@ parameters:
         - ../unity/src
         - ../scrutiny/src
         - ../sentinel/src
-        # Freedom signs tablets in through Fellowship's IdentityBroker and
-        # seals values with its MessageSealer.
+        # Freedom signs tablets in through Fellowship's IdentityBroker.
         - ../fellowship/src
     # The plugin's own bootstrap, where the FREEDOM_* constants src/
     # uses are define()d. Scanned, not analysed.

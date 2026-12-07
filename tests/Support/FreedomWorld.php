@@ -10,7 +10,6 @@ use Fellowship\Auth\IdentityBroker;
 use Fellowship\Auth\StateStore;
 use Fellowship\Auth\VerifiedIdentity;
 use Fellowship\Core\RateLimiter;
-use Fellowship\Crypto\MessageSealer;
 use Fellowship\Devices\MemberGate;
 use Fellowship\Tests\Support\InMemoryFirebaseDevices;
 use Fellowship\Tests\Support\StubProvider;
@@ -35,6 +34,8 @@ use Freedom\Tablets\TabletAudit;
 use Freedom\Tablets\TabletGate;
 use Freedom\Tablets\TabletTokenMinter;
 use Guardian\ProviderRegistry;
+use Principle\Purpose;
+use Principle\Testing\TestDevice;
 use RuntimeException;
 use Scrutiny\Testing\Doubles\SpyAuditLogger;
 use Unity\Testing\Doubles\InMemoryMemberRepository;
@@ -44,7 +45,7 @@ use WP_REST_Response;
 
 /**
  * The whole of Freedom, built once per test over in-memory stores — with
- * Fellowship's real broker, member gate, code store and sealer behind it.
+ * Fellowship's real broker, member gate and code store behind it.
  *
  * <b>Fellowship's pieces are real on purpose.</b> The seam between the two
  * plugins is what is most likely to go wrong — an audience Fellowship
@@ -150,7 +151,7 @@ final class FreedomWorld
 
         $limiter = new RateLimiter();
         $this->signIn = new SignInController($this->applications, $this->broker, $this->gate, $this->enrolment, $this->hasher, $this->minter, $limiter);
-        $this->config = new ConfigController($this->currentTablet, $this->values, $this->editor, new ValueSealer(new MessageSealer()), $limiter);
+        $this->config = new ConfigController($this->currentTablet, $this->values, $this->editor, new ValueSealer(), $limiter);
         $this->tablet = new TabletController($this->currentTablet, $this->tablets, $this->audit);
 
         // Members allowed, so the sign-in tests can use a member's account;
@@ -189,51 +190,29 @@ final class FreedomWorld
 
     // ── Keys ──────────────────────────────────────────────────────────
 
-    /**
-     * A tablet keypair, generated once per run: [private PEM, base64 SPKI].
-     *
-     * @return array{0: string, 1: string}
-     */
-    public static function keypair(): array
+    /** The tablet's public key, as it enrols with it. */
+    public static function publicKey(): string
     {
-        static $pair = null;
-
-        if ($pair === null) {
-            $resource = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
-            if ($resource === false) {
-                test()->markTestSkipped('OpenSSL could not generate a keypair. Set OPENSSL_CONF.');
-            }
-
-            openssl_pkey_export($resource, $private);
-            $details = openssl_pkey_get_details($resource);
-            $public = preg_replace('/\s+|-----[^-]*-----/', '', (string) $details['key']) ?? '';
-            $pair = [(string) $private, $public];
-        }
-
-        return $pair;
+        return self::device()->publicKey()->toBase64();
     }
 
     /**
-     * Open a sealed value the way the C# library does: unwrap the content
-     * key with RSA-OAEP-SHA1, split nonce(12) | tag(16) | ciphertext,
-     * AES-256-GCM, gunzip, JSON. Nothing here calls Freedom's code.
+     * Open a sealed value as the tablet would.
+     *
+     * @param array<string, mixed> $sealed
      *
      * @return array<string, mixed>
      */
-    public static function open(string $k, string $p, string $privatePem): array
+    public static function open(array $sealed): array
     {
-        $contentKey = '';
-        if (!openssl_private_decrypt((string) base64_decode($k, true), $contentKey, $privatePem, OPENSSL_PKCS1_OAEP_PADDING)) {
-            throw new RuntimeException('The content key did not unwrap.');
-        }
+        return (array) json_decode((string) self::device()->open($sealed, Purpose::FREEDOM_VALUE), true);
+    }
 
-        $raw = (string) base64_decode($p, true);
-        $plain = openssl_decrypt(substr($raw, 28), 'aes-256-gcm', $contentKey, OPENSSL_RAW_DATA, substr($raw, 0, 12), substr($raw, 12, 16));
-        if ($plain === false) {
-            throw new RuntimeException('The payload did not authenticate.');
-        }
+    private static function device(): TestDevice
+    {
+        static $device = null;
 
-        return (array) json_decode((string) gzdecode($plain), true);
+        return $device ??= TestDevice::generate();
     }
 
     // ── Journeys ──────────────────────────────────────────────────────
@@ -257,7 +236,7 @@ final class FreedomWorld
             'code'          => $code,
             'code_verifier' => $verifier,
             'device_id'     => $deviceId,
-            'public_key'    => self::keypair()[1],
+            'public_key'    => self::publicKey(),
             'label'         => 'Register tablet',
             'platform'      => 'android',
             'model'         => 'SM-X200',

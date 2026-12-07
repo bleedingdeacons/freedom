@@ -204,15 +204,11 @@ repository checks `last_error` and throws.
 | --- | --- |
 | At rest | Every value, secret or not, is encrypted with AES-256-GCM under a key derived from `wp_salt('auth')`, in the `freedom-values` domain. A database dump alone does not open them; this site always can. |
 | On the wire | HTTPS only. Every route refuses plain HTTP unless `FREEDOM_ALLOW_INSECURE_TRANSPORT` is defined, which is for a local development site. |
-| Secret values | Sealed per value to the tablet's RSA-2048 public key, in **Fellowship's envelope, unchanged**: a fresh AES-256-GCM content key, gzip underneath, the key wrapped with RSA-OAEP. Fields `k` and `p`, with `p` laid out as nonce(12) \| tag(16) \| ciphertext. The key and version travel *inside* the seal, so one sealed value cannot be moved into another key's slot. |
+| Secret values | Sealed per value to the tablet's own public key, in [Principle](https://github.com/bleedingdeacons/principle)'s post-quantum envelope: X-Wing for the key, then gzip and AES-256-GCM. Fields `v`, `c` and `p`. The key and version travel *inside* the seal, so one sealed value cannot be moved into another key's slot. |
 | On the tablet | Wherever the app stores them. freedom-sharp's default is `SecureStorage`. |
 
-**OAEP is SHA-1, on both ends, deliberately.** PHP's
-`OPENSSL_PKCS1_OAEP_PADDING` offers nothing else. A C# side switched to
-`OaepSHA256` gets values that arrive and silently will not open. The
-contract test is two-sided, as it is for Link: `tests/ConfigApiTest.php`
-opens the envelope in PHP the way freedom-sharp does, and freedom-sharp's
-`EnvelopeOpenerTests` build one the way this does.
+freedom-sharp opens them with Principle's C# half. The two halves share test
+vectors, so they cannot drift apart.
 
 **What this does not protect.**
 
@@ -253,7 +249,7 @@ Everything is under `freedom/v1`, requires HTTPS, and is sent
 | `POST /auth/exchange` | code + verifier | `{application, code, code_verifier, device_id, public_key, label?, platform?, model?, app_version?}`. `201` new tablet, `200` re-attached. Answers `{token, tablet:{id, label, created_at, reattached}, application:{slug, name}}`. |
 | `POST /auth/session` | Link device token | `{application, public_key, label?, platform?, model?, app_version?}`. The same answer, with no browser. |
 | `GET /config/manifest[?etag=]` | tablet | `{application, tablet, etag, checked_at, keys:[{key, version, secret}]}` and an `ETag` header; `304` when `If-None-Match` or `?etag=` names it. The query form exists because SiteGround's proxy drops `If-None-Match` before WordPress sees it. |
-| `POST /config/values` | tablet | `{keys:[…]}`, at most 100. Answers `{values:[{key, version, secret:false, value} \| {key, version, secret:true, k, p}], missing:[…], unreadable:[…]}`. |
+| `POST /config/values` | tablet | `{keys:[…]}`, at most 100. Answers `{values:[{key, version, secret:false, value} \| {key, version, secret:true, v, c, p}], missing:[…], unreadable:[…]}`. |
 | `POST /tablet/key-fault` | tablet | "I was sent a secret I cannot open." Shown in red on the admin list. |
 | `DELETE /tablet` | tablet | Sign out (self-revoke). |
 
@@ -301,14 +297,15 @@ Must agree. A change to any of these in Fellowship is a change to Freedom:
 - `Fellowship\Auth\SignInAudience`, `BrokeredIdentity`, `LinkSession`,
   `VerifiedIdentity`
 - `Fellowship\Auth\BringsOwnClient` and `ProviderClient`, for an
-  application's own Google client (Fellowship 2.8.0)
+  application's own Google client
 - `Fellowship\Devices\MemberGate`
-- `Fellowship\Crypto\MessageSealer`, `DevicePublicKey` (the envelope)
+- the Principle library in Fellowship's `vendor/` (the envelope). Freedom has
+  it in `require-dev` only, at the same major
 - `Fellowship\Core\RateLimiter`
 - the `fellowship/loaded` action, which Freedom boots on
 
-Freedom checks for `IdentityBroker` and `BringsOwnClient` when it boots.
-If either is missing it says which Fellowship version it needs, 2.8.0
+Freedom checks for `IdentityBroker`, `BringsOwnClient` and Principle when it
+boots. If any is missing it says which Fellowship version it needs, 1.25.0
 (`Requires Plugins` cannot check versions).
 
 ## Conventions
@@ -337,9 +334,9 @@ composer build:production
   autoload Fellowship's `src/`, and its `tests/Support`, for
   `InMemoryDeviceRepository`. `FELLOWSHIP_PATH`, `UNITY_PATH` and
   `SCRUTINY_PATH` override the locations.
-- **The seam is tested for real.** Fellowship's broker, code store,
-  member gate and sealer are real classes in the tests
+- **The seam is tested for real.** Fellowship's broker, code store and
+  member gate are real classes in the tests
   (`tests/Support/FreedomWorld.php`), so a passing test means Fellowship
   would actually issue, carry and redeem what Freedom expects.
-- **Set `OPENSSL_CONF` on Windows.** Without it, the RSA tests skip
-  silently.
+- **The tests need PHP's sodium built against libsodium 1.0.22 or later.**
+  ci-local's container has it.
