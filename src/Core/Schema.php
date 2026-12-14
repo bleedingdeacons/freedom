@@ -11,7 +11,7 @@ if (!defined('ABSPATH')) {
 use Freedom\Accounts\WpdbCommonAccountRepository;
 use Freedom\Applications\WpdbApplicationRepository;
 use Freedom\Config\WpdbValueRepository;
-use Freedom\Logger\HasLogger;
+use Unity\Logger\HasLogger;
 use Freedom\Tablets\WpdbTabletRepository;
 use wpdb;
 

@@ -122,7 +122,7 @@ add_action('fellowship/loaded', function ($container) {
 // Show an admin notice if Fellowship never loaded — inactive, killed, or
 // missing Unity or Scrutiny itself.
 add_action('plugins_loaded', function () {
-    if (!did_action('fellowship/loaded') && !class_exists('Fellowship\Plugin')) {
+    if (!did_action('fellowship/loaded') && !function_exists('fellowship')) {
         add_action('admin_notices', function () {
             echo '<div class="notice notice-error"><p>';
             echo '<strong>' . esc_html__('Freedom', 'freedom') . ':</strong> ';
@@ -133,7 +133,7 @@ add_action('plugins_loaded', function () {
 }, 20);
 
 register_activation_hook(__FILE__, function () {
-    if (!function_exists('scrutiny') || !class_exists('Fellowship\Plugin')) {
+    if (!class_exists('Unity\\Plugin') || !function_exists('scrutiny') || !function_exists('fellowship')) {
         deactivate_plugins(plugin_basename(__FILE__));
         wp_die(
             esc_html__('Freedom requires the Unity, Scrutiny and Fellowship plugins to be installed and activated.', 'freedom'),

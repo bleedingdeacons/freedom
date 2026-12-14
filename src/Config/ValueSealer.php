@@ -8,7 +8,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-use Freedom\Logger\HasLogger;
+use Unity\Logger\HasLogger;
 use Principle\EnvelopeSealer;
 use Principle\Purpose;
 use Principle\SealingException;

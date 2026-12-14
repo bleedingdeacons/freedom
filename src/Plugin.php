@@ -16,7 +16,7 @@ use Freedom\Auth\FreedomAudience;
 use Freedom\Core\Capabilities;
 use Freedom\Core\FreedomServiceProvider;
 use Freedom\Core\Schema;
-use Freedom\Logger\HasLogger;
+use Unity\Logger\HasLogger;
 use Freedom\Rest\ConfigController;
 use Freedom\Rest\SignInController;
 use Freedom\Rest\TabletController;

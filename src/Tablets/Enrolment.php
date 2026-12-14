@@ -9,7 +9,7 @@ if (!defined('ABSPATH')) {
 }
 
 use Freedom\Applications\Application;
-use Freedom\Logger\HasLogger;
+use Unity\Logger\HasLogger;
 use RuntimeException;
 use WP_Error;
 
