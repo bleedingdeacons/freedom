@@ -16,7 +16,7 @@ use Freedom\Config\EffectiveConfig;
 use Freedom\Config\Manifest;
 use Freedom\Config\ValueRepository;
 use Freedom\Config\ValueSealer;
-use Freedom\Logger\HasLogger;
+use Scribe\HasLogger;
 use Freedom\Tablets\CurrentTablet;
 use Freedom\Tablets\Tablet;
 use RuntimeException;

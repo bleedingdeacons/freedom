@@ -41,6 +41,13 @@ define('FREEDOM_PLUGIN_FILE', __FILE__);
  */
 define('FREEDOM_MIN_FELLOWSHIP', '1.25.0');
 
+// Composer's autoloader, which the production build ships in vendor/. It
+// supplies Scribe, the library Freedom logs through.
+$freedom_autoloader = FREEDOM_PLUGIN_DIR . 'vendor/autoload.php';
+if (file_exists($freedom_autoloader)) {
+    require_once $freedom_autoloader;
+}
+
 // Autoloader for the Freedom namespace.
 spl_autoload_register(function ($class) {
     $prefix = 'Freedom\\';
@@ -107,8 +114,8 @@ add_action('fellowship/loaded', function ($container) {
 
         do_action('freedom/loaded', \Freedom\Plugin::getContainer());
     } catch (\Throwable $e) {
-        function_exists('wp_log')
-            ? wp_log('freedom')->error('Freedom Plugin Initialization Error: ' . $e->getMessage(), ['exception' => $e->getMessage(), 'trace' => $e->getTraceAsString()])
+        class_exists(\Scribe\LoggerRegistry::class)
+            ? \Scribe\LoggerRegistry::channel('freedom')->error('Freedom Plugin Initialization Error: ' . $e->getMessage(), ['exception' => $e->getMessage(), 'trace' => $e->getTraceAsString()])
             : error_log('Freedom Plugin Initialization Error: ' . $e->getMessage());
 
         if (is_admin()) {

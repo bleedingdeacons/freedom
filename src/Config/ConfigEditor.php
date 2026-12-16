@@ -11,7 +11,7 @@ if (!defined('ABSPATH')) {
 use Freedom\Applications\Application;
 use Freedom\Applications\ApplicationRepository;
 use Freedom\Core\Cipher;
-use Freedom\Logger\HasLogger;
+use Scribe\HasLogger;
 use RuntimeException;
 
 /**

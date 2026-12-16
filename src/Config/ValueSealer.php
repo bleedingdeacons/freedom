@@ -8,7 +8,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-use Freedom\Logger\HasLogger;
+use Scribe\HasLogger;
 use Principle\EnvelopeSealer;
 use Principle\Purpose;
 use Principle\SealingException;

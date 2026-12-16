@@ -14,7 +14,7 @@ use Fellowship\Auth\SignInAudience;
 use Fellowship\Auth\VerifiedIdentity;
 use Freedom\Applications\ApplicationRepository;
 use Freedom\Applications\CallbackUri;
-use Freedom\Logger\HasLogger;
+use Scribe\HasLogger;
 use Freedom\Tablets\TabletGate;
 
 /**
