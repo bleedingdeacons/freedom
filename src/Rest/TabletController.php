@@ -8,7 +8,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-use Freedom\Logger\HasLogger;
+use Scribe\HasLogger;
 use Freedom\Tablets\CurrentTablet;
 use Freedom\Tablets\TabletAudit;
 use Freedom\Tablets\TabletRepository;
