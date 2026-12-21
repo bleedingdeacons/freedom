@@ -74,7 +74,7 @@ final class ConfigController
 
     public function registerRoutes(): void
     {
-        register_rest_route(SignInController::NAMESPACE, '/config/manifest', [
+        register_rest_route(SignInController::REST_NAMESPACE, '/config/manifest', [
             'methods'             => WP_REST_Server::READABLE,
             'callback'            => [$this, 'manifest'],
             'permission_callback' => '__return_true',
@@ -85,7 +85,7 @@ final class ConfigController
             ],
         ]);
 
-        register_rest_route(SignInController::NAMESPACE, '/config/values', [
+        register_rest_route(SignInController::REST_NAMESPACE, '/config/values', [
             'methods'             => WP_REST_Server::CREATABLE,
             'callback'            => [$this, 'values'],
             'permission_callback' => '__return_true',

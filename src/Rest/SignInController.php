@@ -54,7 +54,7 @@ final class SignInController
 {
     use RequiresSecureTransport;
 
-    public const NAMESPACE = 'freedom/v1';
+    public const REST_NAMESPACE = 'freedom/v1';
 
     /** Per-IP sign-in attempts per window. Higher than Fellowship's 30: a room of tablets enrols behind one address. */
     private const IP_MAX = 60;
@@ -86,7 +86,7 @@ final class SignInController
 
     public function registerRoutes(): void
     {
-        register_rest_route(self::NAMESPACE, '/auth/start', [
+        register_rest_route(self::REST_NAMESPACE, '/auth/start', [
             'methods'             => WP_REST_Server::READABLE,
             'callback'            => [$this, 'start'],
             'permission_callback' => '__return_true',
@@ -100,7 +100,7 @@ final class SignInController
             ],
         ]);
 
-        register_rest_route(self::NAMESPACE, '/auth/exchange', [
+        register_rest_route(self::REST_NAMESPACE, '/auth/exchange', [
             'methods'             => WP_REST_Server::CREATABLE,
             'callback'            => [$this, 'exchange'],
             'permission_callback' => '__return_true',
@@ -111,7 +111,7 @@ final class SignInController
             ],
         ]);
 
-        register_rest_route(self::NAMESPACE, '/auth/session', [
+        register_rest_route(self::REST_NAMESPACE, '/auth/session', [
             'methods'             => WP_REST_Server::CREATABLE,
             'callback'            => [$this, 'session'],
             'permission_callback' => '__return_true',
