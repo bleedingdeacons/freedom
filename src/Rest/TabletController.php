@@ -48,13 +48,13 @@ final class TabletController
 
     public function registerRoutes(): void
     {
-        register_rest_route(SignInController::NAMESPACE, '/tablet/key-fault', [
+        register_rest_route(SignInController::REST_NAMESPACE, '/tablet/key-fault', [
             'methods'             => WP_REST_Server::CREATABLE,
             'callback'            => [$this, 'keyFault'],
             'permission_callback' => '__return_true',
         ]);
 
-        register_rest_route(SignInController::NAMESPACE, '/tablet', [
+        register_rest_route(SignInController::REST_NAMESPACE, '/tablet', [
             'methods'             => WP_REST_Server::DELETABLE,
             'callback'            => [$this, 'signOut'],
             'permission_callback' => '__return_true',
