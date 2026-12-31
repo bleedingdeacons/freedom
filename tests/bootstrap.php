@@ -26,6 +26,9 @@ if (is_file($autoloader)) {
 
 Bootstrap::load(['wordpress', 'rest']);
 
+// Fellowship's rate limit, which the sign-in and config routes use, counts with these.
+require_once __DIR__ . '/Support/object-cache.php';
+
 // What the code under test logs is kept in WpState::$logs, as [channel, level,
 // message, context], and emptied before each test.
 \Scribe\LoggerRegistry::bind(new \Scribe\CallbackProvider(
