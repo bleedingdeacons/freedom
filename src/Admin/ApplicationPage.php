@@ -20,6 +20,7 @@ use Freedom\Core\Capabilities;
 use Freedom\Tablets\Tablet;
 use Freedom\Tablets\TabletAudit;
 use Freedom\Tablets\TabletRepository;
+use Principle\Storage\EncryptionException;
 use RuntimeException;
 use Scrutiny\Privacy\PersonalDataPolicy;
 use Unity\Members\Interfaces\MemberRepository;
@@ -185,8 +186,9 @@ final class ApplicationPage
 
         $encrypted = null;
         if ($clientSecret !== '') {
-            $encrypted = $this->secrets->encrypt($clientSecret);
-            if ($encrypted === '') {
+            try {
+                $encrypted = $this->secrets->encrypt($clientSecret);
+            } catch (EncryptionException) {
                 return false;
             }
         }

@@ -34,15 +34,15 @@ define('FREEDOM_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('FREEDOM_PLUGIN_FILE', __FILE__);
 
 /**
- * The first Fellowship release with everything Freedom uses, the last of
- * which is the Principle library, which seals secrets to a tablet. Named in the admin notice,
- * because `Requires Plugins` checks that Fellowship is active and nothing
- * about which version.
+ * The first Fellowship release with everything Freedom uses. Named in the
+ * admin notice, because `Requires Plugins` checks that Fellowship is active
+ * and nothing about which version.
  */
 define('FREEDOM_MIN_FELLOWSHIP', '1.25.0');
 
 // Composer's autoloader, which the production build ships in vendor/. It
-// supplies Scribe, the library Freedom logs through.
+// supplies Scribe, the library Freedom logs through, and Principle, which
+// encrypts what it stores and seals secrets to a tablet.
 $freedom_autoloader = FREEDOM_PLUGIN_DIR . 'vendor/autoload.php';
 if (file_exists($freedom_autoloader)) {
     require_once $freedom_autoloader;
@@ -72,8 +72,8 @@ function freedom(): \Psr\Container\ContainerInterface
     return \Freedom\Plugin::getContainer();
 }
 
-// Initialise after Fellowship, whose broker, member gate and Principle Freedom
-// is built on. Fellowship fires this from inside unity/loaded, so Unity and
+// Initialise after Fellowship, whose broker and member gate Freedom is
+// built on. Fellowship fires this from inside unity/loaded, so Unity and
 // Scrutiny are already up by the time it does.
 add_action('fellowship/loaded', function ($container) {
     try {
@@ -98,10 +98,9 @@ add_action('fellowship/loaded', function ($container) {
         if (
             !class_exists('Fellowship\Auth\IdentityBroker')
             || !interface_exists('Fellowship\Auth\BringsOwnClient')
-            || !class_exists('Principle\EnvelopeSealer')
         ) {
             throw new \Exception(sprintf(
-                'Freedom needs Fellowship %s or later, which signs tablets in and seals their secrets. Please update Fellowship.',
+                'Freedom needs Fellowship %s or later, which signs tablets in. Please update Fellowship.',
                 FREEDOM_MIN_FELLOWSHIP,
             ));
         }

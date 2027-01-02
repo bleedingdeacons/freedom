@@ -35,6 +35,7 @@ use Freedom\Tablets\TabletGate;
 use Freedom\Tablets\TabletRepository;
 use Freedom\Tablets\TabletTokenMinter;
 use Freedom\Tablets\WpdbTabletRepository;
+use Principle\Storage\Cipher;
 use Psr\Container\ContainerInterface;
 use Scrutiny\Audit\Interfaces\AuditLogger;
 use Unity\Core\Interfaces\Container;
@@ -50,7 +51,6 @@ final class FreedomServiceProvider
     public function register(Container $container): void
     {
         // ── Core ──
-        $container->register(Cipher::class, fn() => new Cipher('freedom-values'));
         // An application's own OAuth client secret: its own key domain.
         $container->register(ClientSecrets::class, fn() => new ClientSecrets());
 
@@ -97,7 +97,9 @@ final class FreedomServiceProvider
         $container->register(ConfigEditor::class, fn(ContainerInterface $c) => new ConfigEditor(
             $c->get(ApplicationRepository::class),
             $c->get(ValueRepository::class),
-            $c->get(Cipher::class),
+            // Not registered: this is Unity's container, and another plugin's
+            // Cipher would have the same name and a different key.
+            Cipher::forSite(ConfigEditor::CIPHER_LABEL),
         ));
         $container->register(ValueSealer::class, fn() => new ValueSealer());
 
