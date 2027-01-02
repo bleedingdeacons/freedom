@@ -8,7 +8,8 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-use Freedom\Core\Cipher;
+use Principle\Storage\Cipher;
+use Principle\Storage\EncryptionException;
 
 /**
  * Encrypts and reads back an application's own OAuth client secret.
@@ -27,10 +28,14 @@ final class ClientSecrets
 
     public function __construct(?Cipher $cipher = null)
     {
-        $this->cipher = $cipher ?? new Cipher(self::DOMAIN);
+        $this->cipher = $cipher ?? Cipher::forSite(self::DOMAIN);
     }
 
-    /** The ciphertext to store, or '' when it could not be encrypted. */
+    /**
+     * The ciphertext to store.
+     *
+     * @throws EncryptionException When it cannot be encrypted.
+     */
     public function encrypt(string $secret): string
     {
         return $this->cipher->encrypt($secret);

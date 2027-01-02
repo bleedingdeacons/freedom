@@ -17,8 +17,7 @@ use Principle\XWingPublicKey;
 /**
  * Seals one secret value to one tablet's public key.
  *
- * <b>Principle's envelope</b>, which Link and Monitor use too. The library is
- * the copy Fellowship ships.
+ * <b>Principle's envelope</b>, which Link and Monitor use too.
  *
  * <b>The key and version travel inside the seal.</b> A sealed value is a
  * blob, and without them one blob could be put in another key's place in

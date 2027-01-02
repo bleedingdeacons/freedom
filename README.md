@@ -299,13 +299,13 @@ Must agree. A change to any of these in Fellowship is a change to Freedom:
 - `Fellowship\Auth\BringsOwnClient` and `ProviderClient`, for an
   application's own Google client
 - `Fellowship\Devices\MemberGate`
-- the Principle library in Fellowship's `vendor/` (the envelope). Freedom has
-  it in `require-dev` only, at the same major
+- the Principle library. Both ship it, and one copy serves both, so they stay
+  on the same major
 - `Fellowship\Core\RateLimiter`
 - the `fellowship/loaded` action, which Freedom boots on
 
-Freedom checks for `IdentityBroker`, `BringsOwnClient` and Principle when it
-boots. If any is missing it says which Fellowship version it needs, 1.25.0
+Freedom checks for `IdentityBroker` and `BringsOwnClient` when it boots. If
+either is missing it says which Fellowship version it needs, 1.25.0
 (`Requires Plugins` cannot check versions).
 
 ## Conventions

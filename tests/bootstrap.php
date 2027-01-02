@@ -82,7 +82,7 @@ spl_autoload_register(function ($class) {
 // vendor/ is a full dev install locally, and Composer prepends its autoloader,
 // so its PHPUnit and Pest would shadow this suite's. Guardian comes from
 // Freedom's own vendor/ instead, as a require-dev at the same major Fellowship
-// requires — move the two together. Principle, which seals values, is the same.
+// requires — move the two together.
 $fellowshipPath = getenv('FELLOWSHIP_PATH') ?: dirname(__DIR__, 2) . '/fellowship';
 
 if (!is_dir($fellowshipPath . '/src')) {

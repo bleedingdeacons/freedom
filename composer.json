@@ -32,6 +32,7 @@
         "ext-mbstring": "*",
         "ext-openssl": "*",
         "ext-zlib": "*",
+        "bleedingdeacons/principle": "^1.1",
         "bleedingdeacons/scribe": "^1.1"
     },
     "autoload": {
@@ -65,7 +66,6 @@
     },
     "require-dev": {
         "bleedingdeacons/guardian": "^1.2",
-        "bleedingdeacons/principle": "^1.0",
         "bleedingdeacons/wp-mocks": "^3.0",
         "mockery/mockery": "^1.6",
         "pestphp/pest": "^5.2",

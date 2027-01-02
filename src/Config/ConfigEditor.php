@@ -10,9 +10,10 @@ if (!defined('ABSPATH')) {
 
 use Freedom\Applications\Application;
 use Freedom\Applications\ApplicationRepository;
-use Freedom\Core\Cipher;
-use Scribe\HasLogger;
+use Principle\Storage\Cipher;
+use Principle\Storage\EncryptionException;
 use RuntimeException;
+use Scribe\HasLogger;
 
 /**
  * Every change to a stored value goes through here, and this is where
@@ -36,6 +37,9 @@ use RuntimeException;
 final class ConfigEditor
 {
     use HasLogger;
+
+    /** Names the key the values are encrypted with. Changing it would lose them all. */
+    public const CIPHER_LABEL = 'freedom-values';
 
     public const SAVED = 'saved';
     public const UNCHANGED = 'unchanged';
@@ -82,9 +86,10 @@ final class ConfigEditor
             }
         }
 
-        $stored = $this->cipher->encrypt($plaintext);
-        if ($stored === '') {
-            self::logError('Value not saved: the cipher refused', ['key' => $key]);
+        try {
+            $stored = $this->cipher->encrypt($plaintext);
+        } catch (EncryptionException $e) {
+            self::logError('Value not saved: ' . $e->getMessage(), ['key' => $key]);
 
             return self::FAILED;
         }
