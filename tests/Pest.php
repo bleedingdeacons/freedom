@@ -26,6 +26,7 @@ pest()->extend(TestCase::class)->in(
     'RepositoriesTest.php',
     'RulesTest.php',
     'SignInTest.php',
+    'StoredFormatTest.php',
 );
 
 /**
